@@ -14,11 +14,11 @@ import {
   Platform
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
+import {login, redirectByRole} from './store';
 
 // Fake implementations simulating your old store.js context hooks
 // Replace these imports with your actual API endpoint handlers later!
 const getSession = () => null;
-const login = (id, pw) => ({ ok: true, user: { role: 'student' } });
 const register = (fields) => ({ ok: true });
 
 export default function AuthScreen({ navigation }) {
@@ -44,26 +44,21 @@ export default function AuthScreen({ navigation }) {
 
   useEffect(() => {
     const user = getSession();
-    if (user) redirectByRole(user.role);
+    if (user) redirectByRole(navigation, user.role);
   }, []);
-
-  const redirectByRole = (role) => {
-    // Navigates to appropriate screens if you are using React Navigation
-    Alert.alert("Redirecting", `Moving to dashboard for role: ${role}`);
-  };
-
+  
   const handleLogin = () => {
     if (!loginId.trim() || !loginPw) {
       setLoginErr('Please fill in all fields.');
       return;
     }
     const res = login(loginId.trim(), loginPw);
-    if (!res.ok) {
-      setLoginErr(res.error);
+    if (!res.success) {
+      setLoginErr('Invalid username or password.');
       return;
     }
     setLoginErr('');
-    redirectByRole(res.user.role);
+    redirectByRole(navigation, res.role);
   };
 
   const handleRegister = () => {
@@ -185,11 +180,11 @@ export default function AuthScreen({ navigation }) {
                   <Text style={styles.demoBtnBold}>Lt Rafiq Hossain</Text>
                   <Text style={styles.demoBtnSub}>Student Officer · EEE</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.demoBtn} onPress={() => fillDemo('GSO2_CSE', 'admin')}>
+                <TouchableOpacity style={styles.demoBtn} onPress={() => fillDemo('GSO2_CSE', '1234')}>
                   <Text style={styles.demoBtnBold}>Maj Imran Hossain</Text>
                   <Text style={styles.demoBtnSub}>GSO-2 Coordinator</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.demoBtn} onPress={() => fillDemo('DEPTHEAD', 'admin')}>
+                <TouchableOpacity style={styles.demoBtn} onPress={() => fillDemo('DEPTHEAD', '1234')}>
                   <Text style={styles.demoBtnBold}>Col Kabir Uddin</Text>
                   <Text style={styles.demoBtnSub}>Dept Head · CSE</Text>
                 </TouchableOpacity>
